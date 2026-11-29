@@ -12,6 +12,7 @@
     "agent": "tsx agent/cli.ts"
   },
   "dependencies": {
+    "@ai-sdk/openai-compatible": "^3.0.96",
     "@flagsmith/nodejs": "^9.5.0",
     "ai": "^7.0.184",
     "next": "16.4.6",

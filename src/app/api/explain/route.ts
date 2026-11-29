@@ -4,7 +4,7 @@ import { z } from "zod";
 import { MAX_ERROR_CHARS, flagNameFor, isUserType, userTypeLabel, variantLabel } from "@/lib/config";
 import { flagsmithConfigured, getFlagsmith } from "@/lib/flagsmith";
 import { getOrCreateIdentity } from "@/lib/identity";
-import { llmConfigured, modelId } from "@/lib/llm";
+import { llmConfigured, getModel } from "@/lib/llm";
 import { isPresenter } from "@/lib/presenter";
 import { PROMPT_JUST_THE_FIX, systemPrompt } from "@/lib/prompts";
 import { allow } from "@/lib/rate-limit";
@@ -66,7 +66,7 @@ export async function POST(req: Request) {
 
   try {
     const { text } = await generateText({
-      model: modelId(),
+      model: getModel(),
       system: systemPrompt(versionPrompt, userTypeLabel(userType)),
       prompt: `Here is the error:\n\n${errorText}`,
       maxOutputTokens: 1500,

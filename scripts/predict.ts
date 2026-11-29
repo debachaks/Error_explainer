@@ -13,7 +13,7 @@ import { existsSync, writeFileSync } from "node:fs";
 import { generateText, Output } from "ai";
 import { z } from "zod";
 import { USER_TYPES, VARIANTS, type UserTypeId } from "../src/lib/config";
-import { modelId } from "../src/lib/llm";
+import { getModel, modelId } from "../src/lib/llm";
 import { DECISION_RULE, HYPOTHESIS, MAIN_METRIC } from "../src/lib/preregistration";
 import { PROMPT_EXPLAIN_WHY, PROMPT_JUST_THE_FIX, systemPrompt } from "../src/lib/prompts";
 
@@ -45,8 +45,8 @@ async function main() {
     console.error("Use --force only if the app has not been shared with anyone yet.");
     process.exit(1);
   }
-  const model = modelId();
-  console.log(`Model: ${model}`);
+  const model = getModel();
+  console.log(`Model: ${modelId()}`);
 
   // Real answers from both versions, so personas judge outputs, not just intentions.
   const [fixAnswer, explainAnswer] = await Promise.all(
@@ -101,7 +101,7 @@ Which version will your group click "This solved it" on more often? Give your pi
   const sha = (s: string) => createHash("sha256").update(s).digest("hex").slice(0, 16);
   const record = {
     generated_at: new Date().toISOString(),
-    model,
+    model: modelId(),
     hypothesis: HYPOTHESIS,
     main_metric: MAIN_METRIC.event,
     decision_rule: DECISION_RULE,
@@ -114,7 +114,7 @@ Which version will your group click "This solved it" on more often? Give your pi
   const label = (k: string) => (k === VARIANTS.explain.key ? VARIANTS.explain.label : VARIANTS.control.label);
   const md = `# Pre-registered predictions
 
-Generated ${record.generated_at} with \`${model}\`, before any real ratings. The git commit that adds this file is the timestamp that matters.
+Generated ${record.generated_at} with \`${record.model}\`, before any real ratings. The git commit that adds this file is the timestamp that matters.
 
 **Hypothesis:** ${HYPOTHESIS}
 

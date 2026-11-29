@@ -14,7 +14,7 @@ import { z } from "zod";
 import { USER_TYPES, VARIANTS, flagNameFor, type UserTypeId, type VariantKey } from "../src/lib/config";
 import { pickExperiment } from "../src/lib/experiments";
 import type { FlagsmithAdmin, Feature, Metric, Segment } from "../src/lib/flagsmith-admin";
-import { llmConfigured, modelId } from "../src/lib/llm";
+import { llmConfigured, getModel } from "../src/lib/llm";
 import { EXPECTED, HYPOTHESIS, MAIN_METRIC, SECONDARY_METRIC } from "../src/lib/preregistration";
 import { PROMPT_EXPLAIN_WHY, PROMPT_JUST_THE_FIX } from "../src/lib/prompts";
 import { approve, bold, dim, green, log, yellow } from "./approve";
@@ -42,7 +42,7 @@ async function readHypothesis(sentence: string): Promise<Record<UserTypeId, Expe
     ),
   });
   const { output } = await generateText({
-    model: modelId(),
+    model: getModel(),
     output: Output.object({ schema }),
     system:
       "You turn an A/B test hypothesis into a per-group expectation. There are exactly two versions of an AI error helper: just_the_fix (gives the corrected code straight away) and explain_why (explains the cause, then the fix). There are exactly three groups: junior (junior developers), senior (senior developers in a hurry), student (students learning to code). If the sentence does not mention a group, infer the closest group it does mention and say so in why.",

@@ -8,7 +8,7 @@ import { generateText } from "ai";
 import { userTypeLabel } from "../src/lib/config";
 import { loadTypeStates, type TypeState } from "../src/lib/experiments";
 import type { FlagsmithAdmin } from "../src/lib/flagsmith-admin";
-import { llmConfigured, modelId } from "../src/lib/llm";
+import { llmConfigured, getModel } from "../src/lib/llm";
 import { HYPOTHESIS } from "../src/lib/preregistration";
 import { suggest } from "../src/lib/shipping";
 import { pct, rate } from "../src/lib/verdict";
@@ -52,7 +52,7 @@ export async function brief(admin: FlagsmithAdmin): Promise<void> {
   let prose = "";
   if (llmConfigured()) {
     const { text } = await generateText({
-      model: modelId(),
+      model: getModel(),
       system:
         "You write a short daily briefing on an A/B test for a busy product team. Plain English, no jargon (say 'chance to win', not 'posterior'). One short paragraph per group, then one line on what to do today. Use ONLY the numbers in the facts; never invent or round differently. A 'preliminary' chance is below Flagsmith's sample floor and must never be described as a result. The rule: a version wins only at 95% chance or more.",
       prompt: `Hypothesis: ${HYPOTHESIS}\n\nFacts (JSON):\n${JSON.stringify(rows, null, 2)}`,
