@@ -8,6 +8,14 @@
 // will mark "This solved it" more often. Commit the output straight away: the
 // commit time is the proof that predictions came before data.
 
+for (const file of [".env.local", ".env"]) {
+  try {
+    process.loadEnvFile(file);
+  } catch {
+    // file absent: fine
+  }
+}
+
 import { createHash } from "node:crypto";
 import { existsSync, writeFileSync } from "node:fs";
 import { generateText, Output } from "ai";

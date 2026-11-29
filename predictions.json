@@ -1,0 +1,29 @@
+{
+  "generated_at": "2026-11-29T09:36:37.467Z",
+  "model": "gpt-oss-120b",
+  "hypothesis": "Juniors are helped more by explanations; seniors by the fix.",
+  "main_metric": "error_solved",
+  "decision_rule": "A version wins a user type only when Flagsmith's chance to win on \"Error solved\" is at least 95% (or at most 5%, meaning the other version wins). Anything in between is \"too close to call\". Below Flagsmith's floor of 50 identities and 5 conversions per version there is no verdict.",
+  "prompt_sha256": {
+    "control": "95aa0c0e9ce2f22c",
+    "explain_why": "7332f31cb8232d5f"
+  },
+  "sample_error": "TypeError: Cannot read properties of undefined (reading 'map')\n    at UserList (src/components/UserList.jsx:12:22)\n    at renderWithHooks (react-dom.development.js:16305:18)",
+  "predictions": {
+    "junior": {
+      "pick": "explain_why",
+      "confidence": 0.68,
+      "reason": "Juniors usually need a brief rationale to trust the change, so the version that explains the error before giving the fix gets more “solved” clicks."
+    },
+    "senior": {
+      "pick": "control",
+      "confidence": 0.78,
+      "reason": "Most senior developers in a hurry just want the minimal change that works and skip the extra explanation."
+    },
+    "student": {
+      "pick": "explain_why",
+      "confidence": 0.78,
+      "reason": "Students learning to code usually need a brief explanation to understand why the fix works, so they’re more likely to click “solved” when both why and how are given."
+    }
+  }
+}
