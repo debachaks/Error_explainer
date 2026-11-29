@@ -57,7 +57,7 @@ export async function loadTypeStates(
       if (experiment && experiment.started_at) {
         if (opts.refresh && experiment.status !== "completed") {
           // Throttled to once per 5 minutes by Flagsmith; a refused refresh
-          // just means we read the last computed results.
+          // just means I read the last computed results.
           await admin.refreshResults(experiment.id).catch(() => false);
         }
         results = await admin.getResults(experiment.id);

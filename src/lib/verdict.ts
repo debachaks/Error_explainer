@@ -1,4 +1,4 @@
-// Turns a Flagsmith results payload into a verdict under our pre-registered
+// Turns a Flagsmith results payload into a verdict under my pre-registered
 // rule. Client-safe (no secrets, no I/O).
 
 import {

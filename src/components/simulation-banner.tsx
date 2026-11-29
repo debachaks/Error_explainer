@@ -14,7 +14,7 @@ export function SimulationBanner() {
           Simulated raters, not real developers
         </span>
         <span className="text-[13px] leading-relaxed text-body">
-          These numbers come from a script whose solve rates we chose (<code className="font-mono">scripts/simulate.ts</code>), sent to a
+          These numbers come from a script whose solve rates I chose (<code className="font-mono">scripts/simulate.ts</code>), sent to a
           separate Flagsmith environment. They show the pipeline working end to end and say nothing about real developers.
         </span>
       </div>

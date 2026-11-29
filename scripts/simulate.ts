@@ -10,7 +10,7 @@
 // proposal, a person's approval, Flagsmith shipping the winner).
 //
 // What it says about real developers: NOTHING. Each simulated rater clicks
-// "This solved it" with a fixed probability that WE chose, listed below. The
+// "This solved it" with a fixed probability that I chose, listed below. The
 // outcome is set by these inputs, not learned from anyone. Every identity is
 // named sim_<type>_<n> and carries the trait simulated=true.
 

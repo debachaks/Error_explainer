@@ -21,7 +21,7 @@ export async function TakeawayView({ mode }: { mode: Mode }) {
         ? `Against simulated raters, the personas got ${right} of ${judged.length} right.`
         : `AI personas got ${right} of ${judged.length} right.`;
   const sub = sim
-    ? "That only shows the pipeline works: we chose the simulated solve rates. The real answer is on the real reveal."
+    ? "That only shows the pipeline works: I chose the simulated solve rates. The real answer is on the real reveal."
     : judged.length === 0
       ? "Real developers are still rating. The personas have to wait like everyone else."
       : right === judged.length

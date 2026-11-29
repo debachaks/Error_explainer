@@ -147,7 +147,7 @@ export async function setup(admin: FlagsmithAdmin, sentence: string | undefined)
     const created = await admin.createExperiment({
       feature: feature.id,
       name: experimentName(t.id),
-      hypothesis: `${hypothesis} For this group we expect "Explain why" to ${expectations[t.id].direction} the "This solved it" rate versus "Just the fix".`,
+      hypothesis: `${hypothesis} For this group I expect "Explain why" to ${expectations[t.id].direction} the "This solved it" rate versus "Just the fix".`,
       metrics: [
         { metric: solved.id, expected_direction: expectations[t.id].direction },
         { metric: understood.id, expected_direction: "increase" },
