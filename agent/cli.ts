@@ -17,7 +17,7 @@ import { ship } from "./ship";
 import { start } from "./start";
 
 async function status(): Promise<void> {
-  const { states, metrics } = await loadTypeStates(admin());
+  const { states, metrics } = await loadTypeStates(admin(), { refresh: true });
   if (!metrics.solved) console.log(dim("Main metric not found. Run `pnpm agent setup`."));
   for (const s of states) {
     const v = s.solved;
