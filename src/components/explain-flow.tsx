@@ -223,27 +223,11 @@ export function ExplainFlow({ showDemoButton }: { showDemoButton: boolean }) {
           spellCheck={false}
           className="focus-brand box-border min-h-[260px] w-full resize-y rounded-[10px] border border-line-strong bg-card px-5 py-[18px] font-mono text-sm leading-relaxed text-ink"
         />
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-[13px] text-warn">
-            <span className="h-1.5 w-1.5 rounded-full bg-warn-dot" />
-            Don&apos;t paste passwords or secret keys.
-          </div>
-          {showDemoButton && (
-            <div className="flex flex-wrap items-center gap-1.5 text-[12px] text-faint">
-              <span>No error handy? Try:</span>
-              {SAMPLE_ERRORS.map((s) => (
-                <button
-                  key={s.label}
-                  type="button"
-                  onClick={() => setPaste(s.text)}
-                  className="cursor-pointer rounded-full border border-line bg-card px-2.5 py-1 font-mono text-[11px] text-muted hover:border-line-strong hover:text-ink"
-                >
-                  {s.label}
-                </button>
-              ))}
-            </div>
-          )}
+        <div className="flex items-center gap-2 text-[13px] text-warn">
+          <span className="h-1.5 w-1.5 rounded-full bg-warn-dot" />
+          Don&apos;t paste passwords or secret keys.
         </div>
+        {showDemoButton && <SamplePicker onPick={setPaste} />}
       </div>
 
       {problem && (
@@ -262,6 +246,60 @@ export function ExplainFlow({ showDemoButton }: { showDemoButton: boolean }) {
           {pending ? "Explaining…" : "Explain this error"}
         </button>
       </div>
+    </div>
+  );
+}
+
+const SAMPLES_SHOWN = 8;
+
+// "No error handy? Try:" — the first few samples, the rest behind "More", and
+// "Surprise me" for a random one the person hasn't tried yet this visit.
+function SamplePicker({ onPick }: { onPick: (text: string) => void }) {
+  const [expanded, setExpanded] = useState(false);
+  const [tried, setTried] = useState<Set<string>>(new Set());
+  const visible = expanded ? SAMPLE_ERRORS : SAMPLE_ERRORS.slice(0, SAMPLES_SHOWN);
+  const hidden = SAMPLE_ERRORS.length - SAMPLES_SHOWN;
+
+  function pick(label: string, text: string) {
+    setTried((t) => new Set(t).add(label));
+    onPick(text);
+  }
+
+  function surprise() {
+    const fresh = SAMPLE_ERRORS.filter((s) => !tried.has(s.label));
+    const pool = fresh.length > 0 ? fresh : SAMPLE_ERRORS;
+    const s = pool[Math.floor(Math.random() * pool.length)];
+    pick(s.label, s.text);
+  }
+
+  const base = "cursor-pointer rounded-full border px-2.5 py-1 font-mono text-[11px]";
+  return (
+    <div className="flex flex-wrap items-center gap-1.5 text-[12px] text-faint">
+      <span>No error handy? Try:</span>
+      <button type="button" onClick={surprise} className={`${base} border-brand/40 bg-brand-soft text-brand-ink hover:border-brand`}>
+        Surprise me
+      </button>
+      {visible.map((s) => (
+        <button
+          key={s.label}
+          type="button"
+          onClick={() => pick(s.label, s.text)}
+          className={`${base} border-line hover:border-line-strong hover:text-ink ${
+            tried.has(s.label) ? "bg-sunk text-faint" : "bg-card text-muted"
+          }`}
+        >
+          {s.label}
+        </button>
+      ))}
+      {hidden > 0 && (
+        <button
+          type="button"
+          onClick={() => setExpanded((e) => !e)}
+          className="cursor-pointer border-0 bg-transparent px-1 py-1 text-[12px] font-medium text-muted underline decoration-line-strong underline-offset-2 hover:text-ink"
+        >
+          {expanded ? "Fewer" : `${hidden} more`}
+        </button>
+      )}
     </div>
   );
 }
