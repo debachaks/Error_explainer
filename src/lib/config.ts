@@ -69,3 +69,11 @@ export const FLAGSMITH_MIN_IDENTITIES_PER_VARIANT = 50;
 export const FLAGSMITH_MIN_CONVERSIONS_PER_VARIANT = 5;
 
 export const MAX_ERROR_CHARS = 6000;
+
+export const REPO_URL = "https://github.com/debachaks/Error_explainer";
+export const PREDICTIONS_HISTORY_URL = `${REPO_URL}/commits/main/predictions.json`;
+
+export function formatStamp(iso: string): string {
+  const d = new Date(iso);
+  return `${d.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })}, ${d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "UTC" })} UTC`;
+}

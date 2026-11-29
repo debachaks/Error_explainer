@@ -21,7 +21,10 @@ const PATTERNS: { name: string; re: RegExp }[] = [
   },
 ];
 
+// Returns e.g. "an API key" or "a GitHub token", or null when nothing matches.
 export function findSecret(text: string): string | null {
-  for (const p of PATTERNS) if (p.re.test(text)) return p.name;
+  for (const p of PATTERNS) {
+    if (p.re.test(text)) return `${/^[aeiou]/i.test(p.name) || p.name.startsWith("API") ? "an" : "a"} ${p.name}`;
+  }
   return null;
 }

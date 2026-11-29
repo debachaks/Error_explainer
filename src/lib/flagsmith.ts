@@ -23,6 +23,10 @@ export function getFlagsmith(): Flagsmith {
     environmentKey,
     enableEvents: true,
     ...(process.env.FLAGSMITH_API_URL ? { apiUrl: withSlash(process.env.FLAGSMITH_API_URL) } : {}),
+    // Self-hosted only: where the events service lives.
+    ...(process.env.FLAGSMITH_EVENTS_URL
+      ? { eventProcessorConfig: { eventsApiUrl: withSlash(process.env.FLAGSMITH_EVENTS_URL) } }
+      : {}),
     requestTimeoutSeconds: 5,
   });
   return client;

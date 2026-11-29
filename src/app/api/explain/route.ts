@@ -1,10 +1,11 @@
 import { after } from "next/server";
 import { generateText } from "ai";
 import { z } from "zod";
-import { MAX_ERROR_CHARS, flagNameFor, isUserType, userTypeLabel } from "@/lib/config";
+import { MAX_ERROR_CHARS, flagNameFor, isUserType, userTypeLabel, variantLabel } from "@/lib/config";
 import { flagsmithConfigured, getFlagsmith } from "@/lib/flagsmith";
 import { getOrCreateIdentity } from "@/lib/identity";
 import { llmConfigured, modelId } from "@/lib/llm";
+import { isPresenter } from "@/lib/presenter";
 import { PROMPT_JUST_THE_FIX, systemPrompt } from "@/lib/prompts";
 import { allow } from "@/lib/rate-limit";
 import { findSecret } from "@/lib/secrets";
@@ -30,7 +31,7 @@ export async function POST(req: Request) {
   const secret = findSecret(errorText);
   if (secret) {
     return Response.json(
-      { error: `That looks like it contains a ${secret}. Remove it and try again (and rotate it if it was real).` },
+      { error: `That looks like it contains ${secret}. Remove it and try again (and rotate it if it was real).` },
       { status: 422 },
     );
   }
@@ -47,6 +48,7 @@ export async function POST(req: Request) {
   // getExperimentFlag also records the exposure for enrolled identities.
   let versionPrompt = PROMPT_JUST_THE_FIX;
   let enrolled = false;
+  let variant: string | undefined;
   if (flagsmithConfigured()) {
     try {
       const fs = getFlagsmith();
@@ -54,6 +56,7 @@ export async function POST(req: Request) {
       if (!flag.isDefault && typeof flag.value === "string" && flag.value.trim()) {
         versionPrompt = flag.value;
       }
+      variant = "variant" in flag ? (flag.variant ?? undefined) : undefined;
       enrolled = "experiment" in flag ? (flag.experiment?.inExperiment ?? false) : false;
       after(() => fs.flushEvents());
     } catch (err) {
@@ -68,9 +71,16 @@ export async function POST(req: Request) {
       prompt: `Here is the error:\n\n${errorText}`,
       maxOutputTokens: 1500,
     });
-    // The version is deliberately not sent to the browser: raters should not
-    // know which version they are rating.
-    return Response.json({ answer: text, enrolled });
+    // The version is only sent in presenter mode: raters should not know
+    // which version they are rating.
+    // An identity outside the rollout is still bucketed into a variant key, so
+    // only trust the key when Flagsmith says the identity is enrolled.
+    const version = (await isPresenter())
+      ? enrolled
+        ? variantLabel(variant ?? "control")
+        : `${versionPrompt === PROMPT_JUST_THE_FIX ? "Just the fix" : "flag value"} · not enrolled`
+      : undefined;
+    return Response.json({ answer: text, enrolled, version });
   } catch (err) {
     console.error("[explain] model call failed", err);
     return Response.json({ error: "The AI model did not answer. Try again in a moment." }, { status: 502 });

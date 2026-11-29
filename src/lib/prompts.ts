@@ -24,6 +24,7 @@ export function systemPrompt(versionPrompt: string, userTypeLabel: string): stri
   return `${versionPrompt}
 
 The person describes themselves as: ${userTypeLabel}.
-Use Markdown. Never ask for or repeat secrets, tokens or passwords; if the pasted text contains one, tell them to rotate it.
+Use Markdown. When the fix changes existing lines, show it as a \`\`\`diff block (lines starting with - for old, + for new); otherwise use a block tagged with the language.
+Never ask for or repeat secrets, tokens or passwords; if the pasted text contains one, tell them to rotate it.
 If the input is not an error message or stack trace, say briefly that you can only help with errors.`;
 }
