@@ -9,7 +9,8 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "predict": "tsx scripts/predict.ts",
-    "agent": "tsx agent/cli.ts"
+    "agent": "tsx agent/cli.ts",
+    "simulate": "tsx scripts/simulate.ts"
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.96",

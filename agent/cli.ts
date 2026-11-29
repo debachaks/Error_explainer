@@ -5,6 +5,8 @@
 //   pnpm agent status                          one-screen status of every group
 //   pnpm agent brief                           daily plain-English briefing -> briefings/<date>.md
 //   pnpm agent ship                            ship each group's winner (approval per group)
+//
+// Add --sim to any command to run it against the Simulation environment.
 
 import { admin } from "./env";
 import { loadTypeStates } from "../src/lib/experiments";
@@ -35,7 +37,7 @@ async function status(): Promise<void> {
 }
 
 async function main() {
-  const [cmd, ...rest] = process.argv.slice(2);
+  const [cmd, ...rest] = process.argv.slice(2).filter((a) => a !== "--sim");
   switch (cmd) {
     case "setup":
       return setup(admin(), rest.join(" "));

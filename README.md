@@ -89,6 +89,17 @@ pnpm agent ship                                # ship each group's winner (appro
 
 Raters never see which version they got or what the personas predicted, so neither can sway a rating. Pasted text is checked for secrets in the browser and again on the server, and never sent to the model if one is found.
 
+## Simulation (clearly labelled, kept apart from the real data)
+
+No real group can reach Flagsmith's 50-per-version floor before the deadline, so the full pipeline (Flagsmith verdict → 95% rule → agent proposal → human approval → Flagsmith ships) is also shown with **simulated raters**:
+
+- They live in a **separate Flagsmith environment** ("Simulation"). Experiments, metrics, events and results there never mix with the live one. Only the flag and segment definitions are shared, because those belong to the project.
+- `pnpm simulate` sends 140 simulated raters per group. Each one clicks "This solved it" with a **fixed probability we chose** (listed at the top of [`scripts/simulate.ts`](scripts/simulate.ts)), so the outcome is set by our inputs. It says nothing about real developers. Identities are named `sim_<type>_<n>` and carry the trait `simulated=true`.
+- The agent runs against it with `--sim` (`pnpm agent status --sim`, `pnpm agent ship --sim`).
+- The screens are at `/simulation/reveal`, `/simulation/ship` and `/simulation/takeaway`. Every one shows a **Simulation** banner, and they're gated like the real reveal, because they show the persona predictions.
+
+Simulated results (Flagsmith's own computation, 420 simulated raters): juniors **Explain why wins** (99.5% chance), seniors **too close to call** (93.1% for Just the fix, under the 95% bar even with a built-in gap), students **too close to call** (82.5%).
+
 ## Run it
 
 Requirements: Node 22+, pnpm, a free [Flagsmith Cloud](https://app.flagsmith.com) account (Experimentation is included), and an AI Gateway key.

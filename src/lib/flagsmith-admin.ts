@@ -110,8 +110,14 @@ export interface AdminConfig {
   environmentKey: string;
 }
 
-export function adminConfigFromEnv(env: NodeJS.ProcessEnv = process.env): AdminConfig | null {
-  const environmentKey = env.FLAGSMITH_ENVIRONMENT_KEY;
+export type Mode = "live" | "simulation";
+
+// "simulation" = a separate Flagsmith environment that only ever receives
+// simulated raters (scripts/simulate.ts). Same project and admin key, so the
+// flags and segments are shared, but experiments, metrics, events and results
+// are per environment and never mix with the live one.
+export function adminConfigFromEnv(env: NodeJS.ProcessEnv = process.env, mode: Mode = "live"): AdminConfig | null {
+  const environmentKey = mode === "simulation" ? env.SIM_FLAGSMITH_ENVIRONMENT_KEY : env.FLAGSMITH_ENVIRONMENT_KEY;
   const apiKey = env.FLAGSMITH_ADMIN_API_KEY;
   const token = env.FLAGSMITH_ADMIN_TOKEN;
   if (!environmentKey || (!apiKey && !token)) return null;

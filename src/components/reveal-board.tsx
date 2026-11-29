@@ -25,6 +25,7 @@ interface Props {
   headline: { who: string; version: string; isWhy: boolean }[];
   totalDevelopers: number;
   asOf: string | null;
+  simulation?: boolean;
 }
 
 const DURATION = 6000;
@@ -36,7 +37,7 @@ const back = (v: number) => {
   return 1 + (c + 1) * Math.pow(v - 1, 3) + c * Math.pow(v - 1, 2);
 };
 
-export function RevealBoard({ rows, headline, totalDevelopers, asOf }: Props) {
+export function RevealBoard({ rows, headline, totalDevelopers, asOf, simulation = false }: Props) {
   const [t, setT] = useState(0);
   const raf = useRef(0);
 
@@ -70,7 +71,20 @@ export function RevealBoard({ rows, headline, totalDevelopers, asOf }: Props) {
       <div className="flex flex-wrap items-start justify-between gap-6">
         <div className="flex max-w-[760px] flex-col gap-3.5">
           <div className="font-mono text-[13px] font-medium text-night-faint">
-            Based on {totalDevelopers} {totalDevelopers === 1 ? "real developer" : "real developers"} in the experiment
+            {simulation ? (
+              <span className="mr-1 rounded bg-why px-1.5 py-0.5 font-sans text-[11px] font-bold tracking-[0.06em] text-white uppercase">
+                Simulation
+              </span>
+            ) : null}
+            Based on {totalDevelopers}{" "}
+            {simulation
+              ? totalDevelopers === 1
+                ? "simulated rater"
+                : "simulated raters"
+              : totalDevelopers === 1
+                ? "real developer"
+                : "real developers"}{" "}
+            in the experiment
             {asOf ? ` · Flagsmith results as of ${new Date(asOf).toUTCString().slice(5, 22)} UTC` : ""}.
           </div>
           <div className="relative">
@@ -110,7 +124,7 @@ export function RevealBoard({ rows, headline, totalDevelopers, asOf }: Props) {
 
       <div className="flex flex-col gap-3.5">
         {rows.map((r, i) => (
-          <Row key={r.type} r={r} t={t} s0={500 + i * 1150} />
+          <Row key={r.type} r={r} t={t} s0={500 + i * 1150} who={simulation ? "simulated raters" : "developers"} />
         ))}
       </div>
 
@@ -123,7 +137,7 @@ export function RevealBoard({ rows, headline, totalDevelopers, asOf }: Props) {
           ↺ Replay reveal
         </button>
         <Link
-          href="/ship"
+          href={simulation ? "/simulation/ship" : "/ship"}
           className="rounded-lg bg-brand px-5 py-3 text-[15px] font-semibold text-white no-underline hover:bg-brand-dark hover:text-white hover:no-underline"
         >
           Ship the winners →
@@ -133,7 +147,7 @@ export function RevealBoard({ rows, headline, totalDevelopers, asOf }: Props) {
   );
 }
 
-function Row({ r, t, s0 }: { r: BoardRow; t: number; s0: number }) {
+function Row({ r, t, s0, who }: { r: BoardRow; t: number; s0: number; who: string }) {
   const pIn = ease((t - s0) / 400);
   const pBar = ease((t - s0 - 200) / 800);
   const pCh = ease((t - s0 - 500) / 900);
@@ -154,8 +168,8 @@ function Row({ r, t, s0 }: { r: BoardRow; t: number; s0: number }) {
         <div className="text-[17px] font-semibold">{r.label}</div>
         <div className="flex flex-col gap-2">
           <div className="text-xs text-night-faint">“This solved it”</div>
-          <Bar width={fix * pBar} value={r.fixRate === null ? "–" : `${Math.round(fix * pBar)}%`} color="bg-fix-bar" n={r.fixN} label="Just the fix" />
-          <Bar width={why * pBar} value={r.whyRate === null ? "–" : `${Math.round(why * pBar)}%`} color="bg-why-bar" n={r.whyN} label="Explain why" />
+          <Bar width={fix * pBar} value={r.fixRate === null ? "–" : `${Math.round(fix * pBar)}%`} color="bg-fix-bar" n={r.fixN} label="Just the fix" who={who} />
+          <Bar width={why * pBar} value={r.whyRate === null ? "–" : `${Math.round(why * pBar)}%`} color="bg-why-bar" n={r.whyN} label="Explain why" who={who} />
         </div>
       </div>
 
@@ -224,9 +238,23 @@ function Row({ r, t, s0 }: { r: BoardRow; t: number; s0: number }) {
 
 // One version's solve rate, with its real head count against Flagsmith's
 // 50-per-version floor ("38 of 50 developers") until the floor is reached.
-function Bar({ width, value, color, n, label }: { width: number; value: string; color: string; n: number; label: string }) {
+function Bar({
+  width,
+  value,
+  color,
+  n,
+  label,
+  who,
+}: {
+  width: number;
+  value: string;
+  color: string;
+  n: number;
+  label: string;
+  who: string;
+}) {
   const floor = FLAGSMITH_MIN_IDENTITIES_PER_VARIANT;
-  const count = n >= floor ? `${n} developers` : `${n} of ${floor} developers`;
+  const count = n >= floor ? `${n} ${who}` : `${n} of ${floor} ${who}`;
   return (
     <div className="flex flex-col gap-1">
       <div className="flex items-center gap-2.5">

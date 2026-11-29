@@ -13,7 +13,15 @@ export interface ShipItem {
   approvable: boolean;
 }
 
-export function ShipList({ items, canApprove }: { items: ShipItem[]; canApprove: boolean }) {
+export function ShipList({
+  items,
+  canApprove,
+  mode = "live",
+}: {
+  items: ShipItem[];
+  canApprove: boolean;
+  mode?: "live" | "simulation";
+}) {
   const [done, setDone] = useState<Record<string, { ok: boolean; note: string }>>({});
   const [busy, setBusy] = useState<string | null>(null);
   const [, start] = useTransition();
@@ -44,7 +52,7 @@ export function ShipList({ items, canApprove }: { items: ShipItem[]; canApprove:
                   onClick={() => {
                     setBusy(s.type);
                     start(async () => {
-                      const res = await approveSuggestion(s.type);
+                      const res = await approveSuggestion(s.type, mode);
                       setDone((d) => ({ ...d, [s.type]: res }));
                       setBusy(null);
                     });
@@ -62,10 +70,11 @@ export function ShipList({ items, canApprove }: { items: ShipItem[]; canApprove:
       <div className="flex flex-wrap items-center justify-between gap-3 bg-sunk px-6 py-3.5 text-[13px] text-muted">
         <span>
           {finished} of {items.length} live · changes go live through Flagsmith
+          {mode === "simulation" && " (Simulation environment)"}
           {!canApprove && " · view only"}
         </span>
         <Link
-          href="/takeaway"
+          href={mode === "simulation" ? "/simulation/takeaway" : "/takeaway"}
           className="rounded-md bg-brand px-4 py-[9px] text-[13px] font-semibold text-white no-underline hover:bg-brand-dark hover:text-white hover:no-underline"
         >
           Takeaway →

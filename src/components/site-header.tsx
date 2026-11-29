@@ -14,10 +14,14 @@ const STEPS = [
 ] as const;
 
 export function SiteHeader() {
-  const pathname = usePathname();
+  const raw = usePathname();
   const answering = useAnswering();
+  // Simulation screens mirror Reveal / Ship / Takeaway under /simulation.
+  const sim = raw.startsWith("/simulation");
+  const pathname = sim ? raw.slice("/simulation".length) || "/" : raw;
+  const hrefFor = (href: string, i: number) => (sim && i > 2 ? `/simulation${href}` : href);
   const activeIndex =
-    pathname === "/" ? (answering ? 1 : 0) : STEPS.findIndex((s, i) => i > 1 && pathname.startsWith(s.href));
+    pathname === "/" && !sim ? (answering ? 1 : 0) : STEPS.findIndex((s, i) => i > 1 && pathname.startsWith(s.href));
 
   return (
     <header className="flex flex-wrap items-center justify-between gap-6 border-b border-line bg-card px-5 py-4 sm:px-8">
@@ -26,6 +30,11 @@ export function SiteHeader() {
           !?
         </span>
         <span className="font-display text-[19px] leading-none font-extrabold tracking-[-0.01em]">Error Explainer</span>
+        {sim && (
+          <span className="rounded bg-why px-1.5 py-0.5 text-[11px] font-bold tracking-[0.06em] text-white uppercase">
+            Simulation
+          </span>
+        )}
       </Link>
       <nav className="flex flex-wrap gap-1" aria-label="Steps">
         {STEPS.map((s, i) => {
@@ -51,7 +60,7 @@ export function SiteHeader() {
               {inner}
             </span>
           ) : (
-            <Link key={s.label} href={s.href} className={cls} aria-current={active ? "step" : undefined}>
+            <Link key={s.label} href={hrefFor(s.href, i)} className={cls} aria-current={active ? "step" : undefined}>
               {inner}
             </Link>
           );

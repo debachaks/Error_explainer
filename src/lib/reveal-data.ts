@@ -1,7 +1,7 @@
 import "server-only";
 import { VARIANTS, userTypeLabel, type UserTypeId, type VariantKey } from "./config";
 import { loadTypeStates, type TypeState } from "./experiments";
-import { FlagsmithAdmin, adminConfigFromEnv } from "./flagsmith-admin";
+import { FlagsmithAdmin, adminConfigFromEnv, type Mode } from "./flagsmith-admin";
 import { loadPredictions, type PredictionRecord } from "./predictions";
 import { suggest, type Suggestion } from "./shipping";
 import type { VerdictKind } from "./verdict";
@@ -62,9 +62,9 @@ function toRow(state: TypeState, predictions: PredictionRecord | null): RevealRo
   };
 }
 
-export async function loadReveal(opts: { refresh?: boolean } = {}): Promise<RevealData> {
+export async function loadReveal(opts: { refresh?: boolean; mode?: Mode } = {}): Promise<RevealData> {
   const predictions = await loadPredictions();
-  const cfg = adminConfigFromEnv();
+  const cfg = adminConfigFromEnv(process.env, opts.mode ?? "live");
   if (!cfg) {
     return { configured: false, error: null, rows: [], suggestions: [], totalDevelopers: 0, asOf: null, predictions };
   }
