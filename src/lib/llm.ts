@@ -1,7 +1,7 @@
 // Model access goes through the AI SDK, so the provider is one env change:
-//   - LLM_BASE_URL + LLM_API_KEY set: any OpenAI-compatible endpoint, model AI_MODEL.
+//   - LLM_BASE_URL + LLM_API_KEY set: any OpenAI-compatible endpoint, model LLM_MODEL.
 //   - otherwise: the AI Gateway with a "provider/model" string
-//     (AI_GATEWAY_API_KEY locally, OIDC on Vercel).
+//     (AI_GATEWAY_API_KEY locally, OIDC on Vercel), model AI_MODEL.
 // Both versions of the experiment always use the same model, so the only
 // difference between them is the prompt Flagsmith serves.
 
@@ -18,7 +18,8 @@ function compatibleEndpoint(): { baseURL: string; apiKey: string } | null {
 }
 
 export function modelId(): string {
-  return process.env.AI_MODEL?.trim() || (compatibleEndpoint() ? DEFAULT_COMPATIBLE_MODEL : DEFAULT_GATEWAY_MODEL);
+  if (compatibleEndpoint()) return process.env.LLM_MODEL?.trim() || DEFAULT_COMPATIBLE_MODEL;
+  return process.env.AI_MODEL?.trim() || DEFAULT_GATEWAY_MODEL;
 }
 
 export function getModel(): LanguageModel {
