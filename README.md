@@ -1,5 +1,7 @@
 # Error Explainer
 
+**Live:** https://error-explainer.vercel.app
+
 **Can AI predict what developers want?**
 
 A developer pastes an error and AI helps fix it. Flagsmith Experimentation decides *how* it helps:
