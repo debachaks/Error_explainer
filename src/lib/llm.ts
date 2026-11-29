@@ -8,6 +8,8 @@ export function modelId(): string {
   return process.env.AI_MODEL?.trim() || DEFAULT_MODEL;
 }
 
+// On a Vercel deployment the gateway authenticates with the OIDC token the
+// platform attaches to each request, which is not an env var at runtime.
 export function llmConfigured(): boolean {
-  return Boolean(process.env.AI_GATEWAY_API_KEY || process.env.VERCEL_OIDC_TOKEN);
+  return Boolean(process.env.AI_GATEWAY_API_KEY || process.env.VERCEL_OIDC_TOKEN || process.env.VERCEL === "1");
 }
