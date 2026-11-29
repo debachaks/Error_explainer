@@ -31,7 +31,7 @@ function useSavedType(): UserTypeId | null {
   return USER_TYPES.some((t) => t.id === saved) ? (saved as UserTypeId) : null;
 }
 
-export function ExplainFlow() {
+export function ExplainFlow({ showDemoButton }: { showDemoButton: boolean }) {
   const savedType = useSavedType();
   const [chosen, setChosen] = useState<UserTypeId | null>(null);
   const type = chosen ?? savedType;
@@ -228,19 +228,21 @@ export function ExplainFlow() {
             <span className="h-1.5 w-1.5 rounded-full bg-warn-dot" />
             Don&apos;t paste passwords or secret keys.
           </div>
-          <div className="flex flex-wrap items-center gap-1.5 text-[12px] text-faint">
-            <span>No error handy? Try:</span>
-            {SAMPLE_ERRORS.map((s) => (
-              <button
-                key={s.label}
-                type="button"
-                onClick={() => setPaste(s.text)}
-                className="cursor-pointer rounded-full border border-line bg-card px-2.5 py-1 font-mono text-[11px] text-muted hover:border-line-strong hover:text-ink"
-              >
-                {s.label}
-              </button>
-            ))}
-          </div>
+          {showDemoButton && (
+            <div className="flex flex-wrap items-center gap-1.5 text-[12px] text-faint">
+              <span>No error handy? Try:</span>
+              {SAMPLE_ERRORS.map((s) => (
+                <button
+                  key={s.label}
+                  type="button"
+                  onClick={() => setPaste(s.text)}
+                  className="cursor-pointer rounded-full border border-line bg-card px-2.5 py-1 font-mono text-[11px] text-muted hover:border-line-strong hover:text-ink"
+                >
+                  {s.label}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
