@@ -2,6 +2,8 @@
 
 **Live:** https://error-explainer.vercel.app
 
+> **Status (29 Nov 2026):** the experiment went live at 15:06 IST, right after the persona predictions were committed, and is still collecting ratings. Flagsmith names a winner only after 50 developers per version (we read that floor in its source code), so until then every group shows its real counts and a clearly labelled *preliminary* number, never a winner. The experiments run in the Flagsmith **Development** environment.
+
 **Can AI predict what developers want?**
 
 A developer pastes an error and AI helps fix it. Flagsmith Experimentation decides *how* it helps:
@@ -69,7 +71,7 @@ pnpm agent ship                                # ship each group's winner (appro
 
 1. **Sets up the experiment from one sentence.** The model turns the hypothesis into a per-group expectation (which version should win, and in which direction). Code then turns that into an exact plan: 3 segments, 2 metrics, 3 flags with keyed variants, and 3 experiments. It prints the plan and creates it only when a person types `yes`. Re-running it is safe: existing pieces are reused.
 2. **Writes a daily briefing.** It refreshes Flagsmith's results, computes the numbers table in code, and has the model write the prose around those numbers. The model is told never to invent or re-round a number, and never to call a preliminary number a result.
-3. **Ships the winner per group.** When a group clears the 95% rule, it explains why ("Solved it 66% of the time vs 49%, with a 95% chance of winning"), asks for approval, then completes the experiment in Flagsmith with that version as the rollout decision, so every developer in that group gets it. It then re-reads the experiment to confirm. Groups that are too close to call or still collecting are reported and left running.
+3. **Ships the winner per group.** When a group clears the 95% rule, it explains why, using numbers computed from Flagsmith's results (each version's solve rate and the chance to win), asks for approval, then completes the experiment in Flagsmith with that version as the rollout decision, so every developer in that group gets it. It then re-reads the experiment to confirm. Groups that are too close to call or still collecting are reported and left running.
 
 **A person approves every change.** There is no `--yes` flag. Without an interactive terminal the agent changes nothing. Every decision (approved, rejected or skipped) is appended to `agent-log.jsonl` with who made it. The same suggestions appear on the web **Ship** screen, where only the presenter can approve; the server recomputes the suggestion from fresh Flagsmith results rather than trusting the browser.
 

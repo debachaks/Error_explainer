@@ -154,8 +154,8 @@ function Row({ r, t, s0 }: { r: BoardRow; t: number; s0: number }) {
         <div className="text-[17px] font-semibold">{r.label}</div>
         <div className="flex flex-col gap-2">
           <div className="text-xs text-night-faint">“This solved it”</div>
-          <Bar width={fix * pBar} value={r.fixRate === null ? "–" : `${Math.round(fix * pBar)}%`} color="bg-fix-bar" n={r.fixN} />
-          <Bar width={why * pBar} value={r.whyRate === null ? "–" : `${Math.round(why * pBar)}%`} color="bg-why-bar" n={r.whyN} />
+          <Bar width={fix * pBar} value={r.fixRate === null ? "–" : `${Math.round(fix * pBar)}%`} color="bg-fix-bar" n={r.fixN} label="Just the fix" />
+          <Bar width={why * pBar} value={r.whyRate === null ? "–" : `${Math.round(why * pBar)}%`} color="bg-why-bar" n={r.whyN} label="Explain why" />
         </div>
       </div>
 
@@ -222,13 +222,22 @@ function Row({ r, t, s0 }: { r: BoardRow; t: number; s0: number }) {
   );
 }
 
-function Bar({ width, value, color, n }: { width: number; value: string; color: string; n: number }) {
+// One version's solve rate, with its real head count against Flagsmith's
+// 50-per-version floor ("38 of 50 developers") until the floor is reached.
+function Bar({ width, value, color, n, label }: { width: number; value: string; color: string; n: number; label: string }) {
+  const floor = FLAGSMITH_MIN_IDENTITIES_PER_VARIANT;
+  const count = n >= floor ? `${n} developers` : `${n} of ${floor} developers`;
   return (
-    <div className="flex items-center gap-2.5" title={`${n} ${n === 1 ? "developer" : "developers"}`}>
-      <div className="h-3.5 flex-1 overflow-hidden rounded bg-night-3">
-        <div className={`h-full rounded ${color}`} style={{ width: `${width}%` }} />
+    <div className="flex flex-col gap-1">
+      <div className="flex items-center gap-2.5">
+        <div className="h-3.5 flex-1 overflow-hidden rounded bg-night-3">
+          <div className={`h-full rounded ${color}`} style={{ width: `${width}%` }} />
+        </div>
+        <span className="w-11 text-right font-mono text-[15px] font-semibold tabular-nums">{value}</span>
       </div>
-      <span className="w-11 text-right font-mono text-[15px] font-semibold tabular-nums">{value}</span>
+      <span className="font-mono text-[11px] text-night-faint">
+        {label} · {count}
+      </span>
     </div>
   );
 }
